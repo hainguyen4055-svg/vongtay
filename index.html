@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vòng Tay Bạc — Nhẫn Bạc Việt Nam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141412;
+    --ink-soft:#242320;
+    --paper:#faf7f2;
+    --paper-dim:#f0ece4;
+    --silver-1:#e9e9e6;
+    --silver-2:#c9c8c2;
+    --silver-3:#8f8e88;
+    --line:rgba(20,20,18,0.14);
+    --line-invert:rgba(250,247,242,0.18);
+    --shadow:0 20px 60px rgba(20,20,18,0.12);
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Be Vietnam Pro',sans-serif;
+    font-weight:400;
+    line-height:1.6;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Playfair Display',serif;}
+  a{color:inherit;text-decoration:none;}
+  ul{list-style:none;}
+  img,svg{display:block;max-width:100%;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;}
+  .container{width:min(1160px,92%);margin:0 auto;}
+  ::selection{background:var(--ink);color:var(--paper);}
+  :focus-visible{outline:2px solid var(--ink);outline-offset:3px;}
+
+  .eyebrow{
+    font-size:0.72rem;
+    letter-spacing:.32em;
+    text-transform:uppercase;
+    font-weight:600;
+    color:var(--silver-3);
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    margin-bottom:1.1rem;
+  }
+  .eyebrow::before{
+    content:"";
+    width:26px;height:1px;
+    background:currentColor;
+  }
+  .eyebrow.on-dark{color:var(--silver-2);}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.35rem 0;
+    transition:background .5s var(--ease),padding .4s var(--ease),box-shadow .4s var(--ease),color .4s var(--ease);
+    color:var(--paper);
+  }
+  .nav .container{display:flex;align-items:center;justify-content:space-between;width:min(1160px,92%);margin:0 auto;}
+  .nav.scrolled{
+    background:rgba(250,247,242,0.92);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+    padding:0.85rem 0;
+    box-shadow:0 1px 0 var(--line);
+    color:var(--ink);
+  }
+  .brand{
+    display:flex;align-items:center;gap:.65rem;
+    font-family:'Playfair Display',serif;
+    font-size:1.15rem;font-weight:600;
+    letter-spacing:.02em;
+  }
+  .brand .mark{width:30px;height:30px;flex:none;}
+  .brand .mark path{stroke:currentColor;fill:none;stroke-width:1.1;}
+  .brand small{
+    display:block;font-family:'Be Vietnam Pro',sans-serif;
+    font-size:.58rem;letter-spacing:.24em;font-weight:500;
+    text-transform:uppercase;opacity:.65;margin-top:.1rem;
+  }
+  .nav-links{display:flex;align-items:center;gap:2.4rem;}
+  .nav-links a{
+    font-size:.86rem;font-weight:500;letter-spacing:.02em;position:relative;
+    padding:.3rem 0;
+  }
+  .nav-links a::after{
+    content:"";position:absolute;left:0;bottom:0;width:0;height:1px;
+    background:currentColor;transition:width .35s var(--ease);
+  }
+  .nav-links a:hover::after,.nav-links a.active::after{width:100%;}
+  .nav-cta{
+    font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    border:1px solid currentColor;padding:.6rem 1.3rem;border-radius:999px;
+    transition:background .3s var(--ease),color .3s var(--ease);
+  }
+  .nav.scrolled .nav-cta:hover{background:var(--ink);color:var(--paper);}
+  .nav:not(.scrolled) .nav-cta:hover{background:var(--paper);color:var(--ink);}
+
+  .burger{display:none;flex-direction:column;gap:5px;width:26px;background:none;}
+  .burger span{height:1px;width:100%;background:currentColor;transition:transform .3s var(--ease),opacity .3s var(--ease);}
+  .mobile-menu{
+    position:fixed;inset:0;background:var(--ink);color:var(--paper);z-index:999;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;
+    transform:translateY(-100%);transition:transform .5s var(--ease);
+  }
+  .mobile-menu.open{transform:translateY(0);}
+  .mobile-menu a{font-family:'Playfair Display',serif;font-size:1.7rem;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100svh;
+    display:flex;align-items:center;
+    background:radial-gradient(120% 90% at 15% 10%,#26251f 0%,var(--ink) 55%,#0f0e0c 100%);
+    color:var(--paper);
+    overflow:hidden;
+    padding-top:6rem;
+  }
+  .hero-lotus{
+    position:absolute;
+    right:-8%;top:50%;transform:translateY(-50%);
+    width:min(58vw,760px);
+    opacity:.5;
+    filter:drop-shadow(0 0 40px rgba(0,0,0,.4));
+  }
+  .hero-lotus path,.hero-lotus circle{
+    fill:none;stroke:url(#silverline);stroke-width:1;
+  }
+  .hero-lotus .draw{
+    stroke-dasharray:2600;
+    stroke-dashoffset:2600;
+    animation:draw 3.4s var(--ease) forwards .3s;
+  }
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .hero .container{position:relative;z-index:2;}
+  .hero-inner{max-width:640px;}
+  .hero h1{
+    font-size:clamp(2.6rem,6vw,4.6rem);
+    font-weight:600;
+    line-height:1.08;
+    letter-spacing:-.01em;
+  }
+  .hero h1 em{
+    font-style:italic;font-weight:500;
+    background:linear-gradient(100deg,var(--silver-1),var(--silver-2) 45%,var(--silver-1));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.slogan{
+    margin-top:1.4rem;font-size:1.05rem;font-weight:300;
+    color:var(--silver-1);max-width:440px;
+    letter-spacing:.01em;
+  }
+  .hero-actions{display:flex;align-items:center;gap:1.6rem;margin-top:2.6rem;flex-wrap:wrap;}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:.7rem;
+    background:var(--paper);color:var(--ink);
+    padding:.95rem 2.1rem;border-radius:999px;
+    font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+    box-shadow:0 0 0 rgba(0,0,0,0);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.35);}
+  .btn-primary svg{width:14px;height:14px;transition:transform .35s var(--ease);}
+  .btn-primary:hover svg{transform:translateX(4px);}
+  .btn-ghost{
+    font-size:.82rem;font-weight:500;color:var(--silver-1);
+    display:inline-flex;align-items:center;gap:.5rem;
+    border-bottom:1px solid var(--line-invert);padding-bottom:.3rem;
+    transition:border-color .3s var(--ease),color .3s var(--ease);
+  }
+  .btn-ghost:hover{color:var(--paper);border-color:var(--paper);}
+
+  .scroll-cue{
+    position:absolute;bottom:2.4rem;left:50%;transform:translateX(-50%);
+    display:flex;flex-direction:column;align-items:center;gap:.6rem;
+    color:var(--silver-2);font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;
+    z-index:2;
+  }
+  .scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--silver-2),transparent);animation:scrollcue 2.2s ease-in-out infinite;}
+  @keyframes scrollcue{0%{transform:scaleY(0);transform-origin:top;}50%{transform:scaleY(1);transform-origin:top;}50.01%{transform-origin:bottom;}100%{transform:scaleY(0);transform-origin:bottom;}}
+
+  /* ---------- Section divider ---------- */
+  .divider{padding:0;line-height:0;background:var(--paper);}
+  .divider svg{width:100%;height:70px;display:block;}
+  .divider path{stroke:var(--silver-3);stroke-width:1;fill:none;opacity:.55;}
+  .divider .bloom{fill:var(--paper);stroke:var(--ink);stroke-width:1;}
+
+  section{padding:7.5rem 0;position:relative;}
+  .section-head{max-width:620px;margin-bottom:4rem;}
+  .section-head h2{font-size:clamp(2rem,3.6vw,2.9rem);font-weight:600;line-height:1.15;}
+  .section-head p{margin-top:1rem;color:var(--silver-3);font-size:1rem;max-width:520px;}
+
+  /* ---------- SERVICES ---------- */
+  .services{background:var(--paper);}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem;}
+  .card{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:6px;
+    padding:2.6rem 2.1rem 2.2rem;
+    position:relative;
+    overflow:hidden;
+    transition:transform .5s var(--ease),box-shadow .5s var(--ease);
+    display:flex;flex-direction:column;
+  }
+  .card::before{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(120% 100% at 100% 0%,rgba(255,255,255,.06),transparent 60%);
+    pointer-events:none;
+  }
+  .card:hover{transform:translateY(-8px);box-shadow:0 26px 50px rgba(20,20,18,.28);}
+  .card:nth-child(2){background:var(--ink-soft);}
+  .card .num{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:.85rem;color:var(--silver-3);margin-bottom:1.6rem;
+  }
+  .card .icon{width:38px;height:38px;margin-bottom:1.4rem;}
+  .card .icon path,.card .icon circle{stroke:var(--silver-2);fill:none;stroke-width:1;}
+  .card h3{font-size:1.4rem;font-weight:600;margin-bottom:.8rem;}
+  .card p.desc{
+    color:var(--silver-2);font-size:.9rem;font-weight:300;flex:1;
+    margin-bottom:1.8rem;
+  }
+  .card .price-row{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-top:1px solid var(--line-invert);padding-top:1.2rem;margin-bottom:1.4rem;
+  }
+  .card .price{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:600;}
+  .card .price span{font-size:.65rem;font-family:'Be Vietnam Pro',sans-serif;color:var(--silver-3);display:block;margin-top:.2rem;font-weight:400;letter-spacing:.05em;}
+  .card .pick-btn{
+    width:100%;text-align:center;padding:.85rem 0;border-radius:999px;
+    border:1px solid var(--silver-2);color:var(--paper);
+    font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    transition:background .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease);
+  }
+  .card .pick-btn:hover,.card .pick-btn.selected{background:var(--paper);color:var(--ink);border-color:var(--paper);}
+
+  /* ---------- ABOUT ---------- */
+  .about{background:var(--ink);color:var(--paper);}
+  .about .container{display:grid;grid-template-columns:0.9fr 1.1fr;gap:4.5rem;align-items:center;}
+  .about-art{
+    position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 20% 0%,#3a3833 0,transparent 55%),
+      linear-gradient(155deg,#232220 0%,#131211 60%,#1c1b18 100%);
+    box-shadow:inset 0 0 0 1px var(--line-invert);
+  }
+  .about-art svg{position:absolute;inset:0;width:100%;height:100%;padding:14%;}
+  .about-art path,.about-art circle{fill:none;stroke:var(--silver-2);stroke-width:.8;}
+  .about-art .fill{fill:rgba(233,233,230,.06);stroke:var(--silver-1);}
+  .about-caption{
+    position:absolute;left:1.6rem;bottom:1.6rem;
+    font-family:'Playfair Display',serif;font-style:italic;font-size:.85rem;color:var(--silver-1);
+  }
+  .about-text p{color:var(--silver-2);font-weight:300;margin-bottom:1.2rem;font-size:1rem;max-width:520px;}
+  .about-stats{display:flex;gap:2.6rem;margin-top:2.4rem;flex-wrap:wrap;}
+  .about-stats div strong{display:block;font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:600;}
+  .about-stats div span{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--silver-3);}
+
+  /* ---------- ORDER ---------- */
+  .order{background:var(--paper-dim);}
+  .order-wrap{
+    display:grid;grid-template-columns:0.85fr 1.15fr;gap:0;
+    background:var(--paper);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);
+  }
+  .order-side{
+    background:var(--ink);color:var(--paper);padding:3.4rem 2.6rem;
+    position:relative;overflow:hidden;
+  }
+  .order-side svg{position:absolute;right:-30%;bottom:-15%;width:80%;opacity:.35;}
+  .order-side path{fill:none;stroke:var(--silver-2);stroke-width:.8;}
+  .order-side h3{font-size:1.7rem;font-weight:600;margin-bottom:1rem;position:relative;}
+  .order-side p{color:var(--silver-2);font-weight:300;font-size:.92rem;max-width:280px;position:relative;}
+  .order-side ul{margin-top:2.2rem;display:flex;flex-direction:column;gap:.9rem;position:relative;}
+  .order-side li{display:flex;gap:.7rem;font-size:.86rem;color:var(--silver-1);align-items:flex-start;}
+  .order-side li::before{content:"✧";color:var(--silver-3);flex:none;}
+
+  form{padding:3.4rem 2.8rem;}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+  .field{margin-bottom:1.4rem;}
+  .field.full{grid-column:1/-1;}
+  .field label{
+    display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;
+    font-weight:600;color:var(--silver-3);margin-bottom:.55rem;
+  }
+  .field input,.field select,.field textarea{
+    width:100%;border:none;border-bottom:1px solid var(--line);
+    background:transparent;padding:.7rem .1rem;font-family:'Be Vietnam Pro',sans-serif;
+    font-size:.95rem;color:var(--ink);transition:border-color .3s var(--ease);
+  }
+  .field select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238f8e88' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .3rem center;}
+  .field textarea{resize:vertical;min-height:80px;font-family:'Be Vietnam Pro',sans-serif;}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink);outline:none;}
+  .field input::placeholder,.field textarea::placeholder{color:#b6b3aa;}
+  .submit-btn{
+    display:inline-flex;align-items:center;gap:.7rem;
+    background:var(--ink);color:var(--paper);padding:1rem 2.4rem;border-radius:999px;
+    font-size:.82rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+    transition:transform .35s var(--ease),box-shadow .35s var(--ease);
+  }
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px rgba(20,20,18,.25);}
+  .submit-btn:disabled{opacity:.6;cursor:default;transform:none;box-shadow:none;}
+  .form-note{font-size:.76rem;color:var(--silver-3);margin-top:1rem;}
+  .toast{
+    margin-top:1.4rem;padding:.9rem 1.1rem;border-radius:6px;
+    background:#1e3d2f;color:#e7f4ec;font-size:.86rem;
+    display:none;align-items:center;gap:.6rem;
+  }
+  .toast.show{display:flex;animation:fadein .4s var(--ease);}
+  @keyframes fadein{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+  .error-text{color:#a4402c;font-size:.72rem;margin-top:.35rem;display:none;}
+  .field.invalid input,.field.invalid select{border-color:#a4402c;}
+  .field.invalid .error-text{display:block;}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--ink);color:var(--silver-1);padding:5rem 0 2rem;}
+  .footer-top{
+    display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:3rem;
+    padding-bottom:3.5rem;border-bottom:1px solid var(--line-invert);
+  }
+  .footer-brand .brand{color:var(--paper);margin-bottom:1rem;}
+  .footer-brand p{font-size:.86rem;color:var(--silver-3);max-width:260px;font-weight:300;}
+  .footer-col h4{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--silver-3);margin-bottom:1.1rem;font-weight:600;}
+  .footer-col ul{display:flex;flex-direction:column;gap:.7rem;}
+  .footer-col a,.footer-col span{font-size:.9rem;color:var(--silver-1);transition:color .3s var(--ease);}
+  .footer-col a:hover{color:var(--paper);}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;padding-top:1.8rem;
+    font-size:.76rem;color:var(--silver-3);flex-wrap:wrap;gap:1rem;
+  }
+  .footer-mark{width:22px;height:22px;opacity:.5;}
+  .footer-mark path{stroke:var(--silver-2);fill:none;stroke-width:1;}
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    .cards{grid-template-columns:1fr;}
+    .about .container{grid-template-columns:1fr;gap:2.6rem;}
+    .about-art{max-width:360px;}
+    .order-wrap{grid-template-columns:1fr;}
+    .order-side svg{opacity:.2;}
+    .footer-top{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:720px){
+    .nav-links{display:none;}
+    .burger{display:flex;}
+    section{padding:5rem 0;}
+    .hero{padding-top:5rem;}
+    .hero-lotus{opacity:.28;width:80vw;right:-20%;}
+    .form-row{grid-template-columns:1fr;}
+    form,.order-side{padding:2.4rem 1.6rem;}
+    .footer-top{grid-template-columns:1fr;gap:2.2rem;}
+    .footer-bottom{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="silverline" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e9e9e6"/>
+      <stop offset="50%" stop-color="#8f8e88"/>
+      <stop offset="100%" stop-color="#e9e9e6"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ================= NAV ================= -->
+<nav class="nav" id="nav">
+  <div class="container">
+    <a href="#home" class="brand">
+      <svg class="mark" viewBox="0 0 40 40"><path d="M20 6c3 5 3 9 0 12-3-3-3-7 0-12Z"/><path d="M20 18C12 18 6 24 6 30c6 2 10 0 14-4 4 4 8 6 14 4 0-6-6-12-14-12Z"/><circle cx="20" cy="20" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>Vòng Tay Bạc<small>Nhẫn Bạc Việt Nam</small></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#home" class="active">Trang chủ</a></li>
+      <li><a href="#dichvu">Dịch vụ</a></li>
+      <li><a href="#vechungtoi">Về chúng tôi</a></li>
+      <li><a href="#datdon" class="nav-cta">Đặt hàng</a></li>
+    </ul>
+    <button class="burger" id="burger" aria-label="Mở menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Trang chủ</a>
+  <a href="#dichvu">Dịch vụ</a>
+  <a href="#vechungtoi">Về chúng tôi</a>
+  <a href="#datdon">Đặt hàng</a>
+</div>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="home">
+  <svg class="hero-lotus" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg">
+    <g>
+      <path class="draw" d="M250 120c40 40 40 110 0 150-40-40-40-110 0-150Z"/>
+      <path class="draw" d="M250 270c-70-30-140-6-170 50 60 30 120 16 170-16 50 32 110 46 170 16-30-56-100-80-170-50Z"/>
+      <path class="draw" d="M250 270c-40-60-40-140 10-190"/>
+      <path class="draw" d="M250 270c40-60 40-140-10-190"/>
+      <circle class="draw" cx="250" cy="270" r="120"/>
+      <circle class="draw" cx="250" cy="270" r="170"/>
+    </g>
+  </svg>
+  <div class="container">
+    <div class="hero-inner">
+      <p class="eyebrow on-dark">Xưởng bạc thủ công · Bình Dương</p>
+      <h1 class="reveal in">Nét bạc tinh xảo,<br><em>hồn Việt</em> trong từng đường chạm</h1>
+      <p class="slogan">Vòng tay và nhẫn bạc chạm khắc thủ công, lấy cảm hứng từ hoa sen và hoa văn cổ truyền — thanh khiết, mềm mại như chính vẻ đẹp của người phụ nữ Việt.</p>
+      <div class="hero-actions">
+        <a href="#datdon" class="btn-primary">Đặt ngay
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#dichvu" class="btn-ghost">Xem bộ sưu tập</a>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><span>Cuộn xuống</span><span class="line"></span></div>
+</section>
+
+<div class="divider">
+  <svg viewBox="0 0 1160 70" preserveAspectRatio="none">
+    <path d="M0 35 C 200 5, 300 65, 500 35 S 800 5, 1000 35 1160 35 1160 35" />
+    <circle class="bloom" cx="580" cy="35" r="9"/>
+  </svg>
+</div>
+
+<!-- ================= SERVICES ================= -->
+<section class="services" id="dichvu">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Bộ sưu tập</p>
+      <h2>Ba dòng sản phẩm được yêu thích nhất</h2>
+      <p>Mỗi thiết kế đều được nghệ nhân chạm tay tỉ mỉ, chọn chất bạc 925 nguyên khối, phù hợp làm quà tặng hoặc lưu giữ cho riêng mình.</p>
+    </div>
+    <div class="cards">
+
+      <article class="card reveal" data-service="Thanh Xuân">
+        <span class="num">01</span>
+        <svg class="icon" viewBox="0 0 40 40"><circle cx="20" cy="24" r="10"/><path d="M14 16c2-6 10-6 12 0"/></svg>
+        <h3>Gói Thanh Xuân</h3>
+        <p class="desc">Nhẫn bạc trơn bo tròn mềm mại, đánh bóng thủ công — dành cho những ai yêu vẻ đẹp tối giản, đeo hằng ngày vẫn tinh tế.</p>
+        <div class="price-row">
+          <span class="price">450.000₫<span>Trọn gói / 1 sản phẩm</span></span>
+        </div>
+        <button class="pick-btn" type="button">Chọn gói này</button>
+      </article>
+
+      <article class="card reveal" data-service="Hoa Sen">
+        <span class="num">02</span>
+        <svg class="icon" viewBox="0 0 40 40"><path d="M20 8c3 5 3 9 0 12-3-3-3-7 0-12Z"/><path d="M20 20c-8 0-14 6-14 12 6 2 10 0 14-4 4 4 8 6 14 4 0-6-6-12-14-12Z"/></svg>
+        <h3>Gói Hoa Sen</h3>
+        <p class="desc">Vòng tay bạc chạm khắc họa tiết hoa sen thủ công — biểu tượng của sự thanh khiết, dịu dàng và may mắn.</p>
+        <div class="price-row">
+          <span class="price">890.000₫<span>Trọn gói / 1 sản phẩm</span></span>
+        </div>
+        <button class="pick-btn" type="button">Chọn gói này</button>
+      </article>
+
+      <article class="card reveal" data-service="Kim Sa">
+        <span class="num">03</span>
+        <svg class="icon" viewBox="0 0 40 40"><path d="M20 8 24 18 34 20 24 22 20 32 16 22 6 20 16 18Z"/></svg>
+        <h3>Gói Kim Sa</h3>
+        <p class="desc">Nhẫn bạc đính đá kim cương nhân tạo cao cấp, ánh sáng lấp lánh sang trọng — lý tưởng cho những dịp đặc biệt.</p>
+        <div class="price-row">
+          <span class="price">1.590.000₫<span>Trọn gói / 1 sản phẩm</span></span>
+        </div>
+        <button class="pick-btn" type="button">Chọn gói này</button>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider" style="background:var(--ink)">
+  <svg viewBox="0 0 1160 70" preserveAspectRatio="none">
+    <path d="M0 35 C 200 65, 300 5, 500 35 S 800 65, 1000 35 1160 35 1160 35" style="stroke:var(--silver-3)"/>
+    <circle class="bloom" cx="580" cy="35" r="9" style="fill:var(--ink);stroke:var(--silver-1)"/>
+  </svg>
+</div>
+
+<!-- ================= ABOUT ================= -->
+<section class="about" id="vechungtoi">
+  <div class="container">
+    <div class="about-art reveal">
+      <svg viewBox="0 0 300 375">
+        <circle class="fill" cx="150" cy="150" r="70"/>
+        <path d="M150 90c10 15 10 30 0 45-10-15-10-30 0-45Z"/>
+        <path d="M150 135c-24-10-46-2-56 16 20 10 38 5 56-8 18 13 36 18 56 8-10-18-32-26-56-16Z"/>
+        <path d="M150 135c-14-20-14-46 4-64"/>
+        <path d="M150 135c14-20 14-46-4-64"/>
+        <circle cx="150" cy="150" r="70"/>
+        <circle cx="150" cy="150" r="95"/>
+        <path d="M60 300c30-14 150-14 180 0" style="stroke-dasharray:2 6"/>
+      </svg>
+      <span class="about-caption">Chạm khắc thủ công · Bạc 925</span>
+    </div>
+    <div class="about-text">
+      <p class="eyebrow on-dark reveal">Về chúng tôi</p>
+      <h2 class="reveal" style="font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:600;margin-bottom:1.4rem;">Xưởng bạc gia truyền giữa lòng Bình Dương</h2>
+      <div class="reveal">
+        <p>Vòng Tay Bạc khởi nguồn từ một xưởng chạm bạc nhỏ tại Bình Dương, nơi ba thế hệ nghệ nhân gìn giữ kỹ thuật khắc tay truyền thống của người Việt.</p>
+        <p>Chúng tôi tin rằng mỗi món trang sức không chỉ để đeo, mà còn để kể một câu chuyện — về sự mềm mại, kiên nhẫn và tinh thần hoa sen: gần bùn mà chẳng hôi tanh mùi bùn.</p>
+      </div>
+      <div class="about-stats reveal">
+        <div><strong>12+</strong><span>Năm kinh nghiệm</span></div>
+        <div><strong>4.000+</strong><span>Khách hàng tin chọn</span></div>
+        <div><strong>100%</strong><span>Bạc 925 nguyên khối</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ORDER ================= -->
+<section class="order" id="datdon">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Đặt hàng</p>
+      <h2>Gửi yêu cầu, chúng tôi liên hệ trong 24 giờ</h2>
+    </div>
+
+    <div class="order-wrap reveal">
+      <div class="order-side">
+        <svg viewBox="0 0 300 300"><path d="M150 60c8 12 8 24 0 36-8-12-8-24 0-36Z"/><path d="M150 96c-18-6-34 2-42 16 14 8 28 4 42-6 14 10 28 14 42 6-8-14-24-22-42-16Z"/><circle cx="150" cy="150" r="90"/><circle cx="150" cy="150" r="120"/></svg>
+        <h3>Vì sao chọn chúng tôi?</h3>
+        <p>Mỗi đơn hàng đều được nghệ nhân trực tiếp tư vấn kích thước và hoàn thiện thủ công trước khi giao.</p>
+        <ul>
+          <li>Bảo hành đánh bóng trọn đời</li>
+          <li>Đổi size miễn phí trong 30 ngày</li>
+          <li>Giao hàng toàn quốc, kiểm tra trước khi nhận</li>
+        </ul>
+      </div>
+
+      <form id="orderForm" novalidate>
+        <div class="form-row">
+          <div class="field full" id="field-name">
+            <label for="name">Họ và tên</label>
+            <input type="text" id="name" name="name" placeholder="Nguyễn Thị Hồng Sen">
+            <span class="error-text">Vui lòng nhập họ tên của bạn.</span>
+          </div>
+          <div class="field full" id="field-phone">
+            <label for="phone">Số điện thoại</label>
+            <input type="tel" id="phone" name="phone" placeholder="09xx xxx xxx">
+            <span class="error-text">Số điện thoại chưa hợp lệ.</span>
+          </div>
+          <div class="field full" id="field-service">
+            <label for="service">Gói dịch vụ</label>
+            <select id="service" name="service">
+              <option value="">— Chọn gói dịch vụ —</option>
+              <option value="Thanh Xuân">Gói Thanh Xuân — 450.000₫</option>
+              <option value="Hoa Sen">Gói Hoa Sen — 890.000₫</option>
+              <option value="Kim Sa">Gói Kim Sa — 1.590.000₫</option>
+            </select>
+            <span class="error-text">Vui lòng chọn một gói dịch vụ.</span>
+          </div>
+          <div class="field full">
+            <label for="note">Ghi chú</label>
+            <textarea id="note" name="note" placeholder="Kích thước ngón tay, ngày cần nhận hàng, khắc tên riêng…"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn">Gửi đơn đặt hàng
+          <svg viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="form-note">Bằng việc gửi đơn, bạn đồng ý để chúng tôi liên hệ tư vấn qua điện thoại hoặc Zalo.</p>
+        <div class="toast" id="toast">✓ Cảm ơn bạn! Đơn đặt hàng đã được ghi nhận, chúng tôi sẽ liên hệ sớm nhất.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <svg class="mark" viewBox="0 0 40 40"><path d="M20 6c3 5 3 9 0 12-3-3-3-7 0-12Z"/><path d="M20 18C12 18 6 24 6 30c6 2 10 0 14-4 4 4 8 6 14 4 0-6-6-12-14-12Z"/></svg>
+          Vòng Tay Bạc
+        </a>
+        <p>Trang sức bạc thủ công, chạm khắc bởi bàn tay nghệ nhân Việt — nơi vẻ đẹp truyền thống gặp gỡ sự tinh xảo hiện đại.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><a href="tel:0909123456">Điện thoại: 0909 123 456</a></li>
+          <li><a href="https://zalo.me/0909123456" target="_blank" rel="noopener">Zalo: 0909 123 456</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kết nối</h4>
+        <ul>
+          <li><a href="https://facebook.com/vongtaybac.vn" target="_blank" rel="noopener">Facebook: /vongtaybac.vn</a></li>
+          <li><a href="#dichvu">Bộ sưu tập</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Địa chỉ</h4>
+        <ul>
+          <li><span>123 Đại lộ Bình Dương,<br>Thủ Dầu Một, Bình Dương</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Vòng Tay Bạc — Nhẫn Bạc Việt Nam. Đã đăng ký bản quyền.</span>
+      <svg class="footer-mark" viewBox="0 0 40 40"><path d="M20 6c3 5 3 9 0 12-3-3-3-7 0-12Z"/><circle cx="20" cy="22" r="10"/></svg>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Sticky nav background on scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  };
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // Mobile menu
+  const burger = document.getElementById('burger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+  });
+  mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+  // Scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.15});
+  revealEls.forEach(el => io.observe(el));
+
+  // Service card selection -> syncs order form select
+  const serviceSelect = document.getElementById('service');
+  document.querySelectorAll('.card').forEach(card => {
+    const btn = card.querySelector('.pick-btn');
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pick-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      serviceSelect.value = card.dataset.service;
+      document.getElementById('field-service').classList.remove('invalid');
+      document.getElementById('datdon').scrollIntoView({behavior:'smooth'});
+    });
+  });
+
+  // Order form validation + fake submit
+  const form = document.getElementById('orderForm');
+  const toast = document.getElementById('toast');
+
+  function setInvalid(id, invalid) {
+    document.getElementById(id).classList.toggle('invalid', invalid);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    toast.classList.remove('show');
+
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const service = document.getElementById('service').value;
+
+    const phoneOk = /^(0|\+84)\d{9,10}$/.test(phone.replace(/[\s.-]/g,''));
+
+    let valid = true;
+    if (!name) { setInvalid('field-name', true); valid = false; } else setInvalid('field-name', false);
+    if (!phoneOk) { setInvalid('field-phone', true); valid = false; } else setInvalid('field-phone', false);
+    if (!service) { setInvalid('field-service', true); valid = false; } else setInvalid('field-service', false);
+
+    if (!valid) return;
+
+    const submitBtn = form.querySelector('.submit-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang gửi…';
+
+    setTimeout(() => {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = 'Gửi đơn đặt hàng <svg viewBox="0 0 16 16" fill="none" width="14" height="14"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      toast.classList.add('show');
+      form.reset();
+      document.querySelectorAll('.pick-btn').forEach(b => b.classList.remove('selected'));
+    }, 700);
+  });
+</script>
+</body>
+</html>
